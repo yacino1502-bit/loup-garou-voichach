@@ -1,1 +1,109 @@
-YOUR_GOOGLE_CLIENT_ID.apps.googleusercontent.com
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Loup-Garou</title>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <script src="/socket.io/socket.io.js"></script>
+  <style>
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #0f172a;
+      color: #f8fafc;
+      display: flex;
+      min-height: 100vh;
+      align-items: center;
+      justify-content: center;
+    }
+    .card {
+      width: min(92vw, 480px);
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 14px;
+      padding: 24px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.35);
+    }
+    h1 { margin: 0 0 8px; font-size: 1.5rem; }
+    p { margin: 0 0 16px; color: #cbd5e1; font-size: 0.95rem; }
+    .status {
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: #0f172a;
+      font-size: 0.9rem;
+      margin-bottom: 16px;
+    }
+    button {
+      width: 100%;
+      padding: 11px 14px;
+      border: 0;
+      border-radius: 8px;
+      background: #38bdf8;
+      color: #0f172a;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+    #messages {
+      max-height: 180px;
+      overflow-y: auto;
+      background: #0f172a;
+      border-radius: 8px;
+      padding: 10px;
+      margin-top: 14px;
+      font-size: 0.88rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>🐺 Loup-Garou</h1>
+    <p>واجهة تشغيل أولية للتحقق من الاتصال وGoogle OAuth وSocket.IO.</p>
+
+    <div class="status" id="status">جاري الاتصال بالسيرفر...</div>
+
+    <div id="g_id_onload"
+         data-client_id="PUT_YOUR_GOOGLE_CLIENT_ID_HERE"
+         data-callback="handleCredentialResponse"
+         data-auto_prompt="false">
+    </div>
+    <div class="g_id_signin" data-type="standard"></div>
+
+    <button id="pingBtn" type="button">اختبار Socket.IO</button>
+    <div id="messages"></div>
+  </div>
+
+  <script>
+    const statusEl = document.getElementById('status');
+    const messagesEl = document.getElementById('messages');
+    const socket = io();
+
+    function addLog(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      messagesEl.appendChild(div);
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+    }
+
+    socket.on('connect', () => {
+      statusEl.textContent = 'متصل بـ Socket.IO: ' + socket.id;
+      addLog('تم الاتصال بالسيرفر.');
+    });
+
+    socket.on('disconnect', () => {
+      statusEl.textContent = 'انقطع الاتصال بالسيرفر.';
+    });
+
+    document.getElementById('pingBtn').addEventListener('click', () => {
+      socket.emit('ping_test', { time: Date.now() });
+      addLog('أرسلت ping_test');
+    });
+
+    window.handleCredentialResponse = function (response) {
+      addLog('تم استلام رمز Google بنجاح.');
+      socket.emit('auth_google', { credential: response.credential });
+    };
+  </script>
+</body>
+</html>
