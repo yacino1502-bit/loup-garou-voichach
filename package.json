@@ -1,0 +1,12 @@
+{
+  "name": "loup-garou-voice",
+  "version": "1.0.0",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "google-auth-library": "^9.14.1",
+    "socket.io": "^4.7.5"
+  }
+}
